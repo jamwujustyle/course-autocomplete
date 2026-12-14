@@ -1,0 +1,139 @@
+Typo-Tolerant Course Catalog Autocomplete
+Zhamshid Abdulazizov
+
+MAIN TALK — SLIDES 1–7
+
+Before presenting, open the PowerPoint and a terminal. In the terminal run:
+    cd ~/Desktop/course_autocomplete
+
+Slide 1 — What the app does
+
+Hi, I'm Zhamshid. My project is a course search. If I type “data”, it suggests titles like Data Structures. If I accidentally type “datta” with an extra T, I still want to find that course.
+
+The project uses a CSV with 48 sample courses. Each row has a course code, a title, and a popularity score. You enter part of a title and the program shows up to five suggestions. I'll show how the search works and then compare it with checking every title one by one.
+
+Slide 2 — How the trie gets built
+
+[Point to the root and the path for “data”.]
+
+When the app starts, it reads the CSV and builds one tree called a trie. It starts with an empty root. For each title, I go back to the root and read the title one letter at a time. If the next letter already has a branch, I use it. Otherwise I add one. At the end of the full title, I store its position in the course list.
+
+Data Structures and Data Science share the path for D, A, T, A. Each node has a dictionary so I can look up the next letter directly. That lets the titles share part of the tree and makes it easy to follow the start of a title.
+
+Slide 3 — How “data” reaches four full titles
+
+[Trace the four dark-green letters. Pause at the last A.]
+
+This is part of the same tree. Each solid arrow takes one letter. The dotted lines save space on the slide. The program follows the rest of those letters one by one until the full title ends.
+
+I typed D, so I take the D branch. After D, I could take A, E or I. My next letter is A, so I take A, then T, then A. At this point I've used all four letters I typed.
+
+[Point to the space and the B below the last A.]
+
+Now I collect the courses below this point. After the space, S leads to Data Structures or Data Science. V leads to Data Visualization. The B branch gives me Database Systems. That's how one prefix gives me four exact matches. My code uses a stack to keep track of the branches I still need to visit. It collects the saved course indexes at the ends of the full titles.
+
+Slide 4 — How the app handles a typo
+
+[Point to the extra T in “datta” and then to the final 1 in the row.]
+
+Exact search gets stuck when I type “datta”. If I have fewer than five exact results and typed at least three characters, the program tries a second search. I set the three-character minimum because allowing one mistake in a very short query can bring back too many unrelated titles.
+
+This second search uses Levenshtein distance. That means the fewest insertions, deletions, or replacements needed to turn one piece of text into another. Here I can remove one T from “datta” to get “data”.
+
+The table shows the comparison from the other direction. It compares “data” with each beginning of “datta”. The last cell compares the whole query, and it is 1. So I can collect courses from that point in the tree. I reuse the parent node's row to compute the next one. That's dynamic programming. If every number in a row goes above 1, I can skip that branch because no lower node can get back within one edit.
+
+Slide 5 — Live demo and ranking
+
+[Switch to your terminal and run this command.]
+
+    python3 autocomplete.py data datta zzzz
+
+[Point to the labels in the output.]
+
+“Data” gives four exact matches. “Datta” finds the same four and labels them “one edit”. “Zzzz” gives no matches.
+
+Exact results get the slots first. Within each group, a higher popularity score goes first. If two scores tie, the course listed earlier in the CSV wins. These are sample scores from the file. Five keeps the list short, and the heap helps me pick the best few when lots of titles qualify.
+
+[Optional. Run python3 autocomplete.py computer. There are seven exact candidates and the app shows the best five. If the terminal is unavailable, show the output printed on slide 5.]
+
+Slide 6 — How I tested it
+
+I wrote a second version called linear search. It checks titles one at a time. Both versions use the same rules for matching and ranking, which makes the comparison fair. I checked that they gave the same courses in the same order on every benchmark query.
+
+I used generated catalogs of 100, 1,000 and 10,000 titles. For each size, I timed a batch of six queries, did five runs and took the middle time. I also counted how many edit-distance rows each method worked out and timed building the trie separately.
+
+Slide 7 — Results and trade-off
+
+[Point to the two bars. The times are for all six queries in a batch.]
+
+For 10,000 titles, the trie took about 11 milliseconds and the full scan took about 151. The trie calculated about 8,000 distance rows, while the scan calculated about 106,000. The trie could share the calculation along common paths and skip branches that couldn't match.
+
+Building the trie took about 97 milliseconds in that test. It also needs memory for the nodes. That's the trade-off. I pay that cost once when the catalog loads, then reuse the tree for each search. The timings come from these test catalogs and queries.
+
+To finish, the trie gets me to a part of the catalog, edit distance gives me a way to recover from one typo, and the heap picks the suggestions to show. Thank you.
+
+
+BACKUP SLIDES — IF ASKED
+
+Slide 8 — How the code fits together
+
+I start in main(). It reads the query and the catalog path. load_catalog() opens the CSV and checks the rows. CourseCatalog() builds the trie once. show_matches() then calls search() for each query. search() finds exact matches first and tries one-edit matches if there is room. show_matches() prints the code, title and match type.
+
+Slide 9 — What the heap keeps
+
+“Computer” gives seven exact candidates. I only need five. Imagine the worst result I am keeping has a score of 63. If another candidate scores 67, it replaces the 63. A score of 60 cannot replace it. I use Python's heapq.nsmallest() to do this. My key starts with the negative score, so a higher score makes a smaller key. The CSV index comes next and breaks ties.
+
+
+VIVA — OPEN THE CODE IF ASKED
+
+1. “Show me where the data comes in.”
+
+Open autocomplete.py at main() on line 153. It uses the CSV beside the script by default. The optional --catalog argument lets me use another file. load_catalog() on line 123 checks the header, rejects missing titles or codes and duplicate codes, and reads the popularity as an integer. Each course is stored as a tuple with its code, title and score. The original title is kept for display. The app uses casefolded titles and queries for matching, so “DATA” and “data” follow the same path.
+
+2. “What does each node store? Why a dictionary and a list?”
+
+Open TrieNode on line 7 and the build loop on line 37. The dictionary maps a next letter to the next node. I can look up exactly the letter I want. The list stores indexes for courses whose full title ends here. It can hold more than one index because two course codes could share a title. The two A nodes in “data” are different nodes reached by different paths.
+
+3. “Follow the exact query in the code. What does yield do?”
+
+Open exact_indexes() on line 50. The node variable starts at the root. Each loop uses the next letter to move to one child. If the letter is missing at that node, exact search returns no candidates. If all letters are found, it passes the last node to course_indexes() on line 13. pop() takes the last node added to the stack. yield from gives back the saved indexes one at a time. extend() adds the child nodes to visit. The stack lets me walk all the branches below the prefix without recursion.
+
+4. “Explain one distance row by hand.”
+
+Open next_row() on line 21. A cell counts the cheapest edits from the current title prefix to the part of the query at the top of that column.
+
+    Query prefix        empty   d   da   dat   datt   datta
+    Title prefix dat       3    2    1    0      1      2
+    Title prefix data      4    3    2    1      1      1
+
+The first number in the row is the number of letters in the title prefix, because I would have to delete them all to match an empty query prefix. For the final cell, above plus one is 3, left plus one is 2, and diagonal plus zero is 1 because the last letters are both A. I take the smallest result, 1.
+
+5. “When do you follow a typo branch, and when do you skip it?”
+
+Open fuzzy_indexes() on line 71. Its stack stores each pending node together with its own distance row. I use that row to work out the rows for its children. The initial row is 0, 1, 2 and so on, because the root stands for the empty title prefix. When I add a letter, I calculate the next row. If its last cell is at most 1, the prefix works and I collect the courses below it. If the last cell is higher but another cell is at most 1, I can still try more letters. If every cell is higher, I skip that part. Every new cell comes from an earlier value plus zero or one. Once every entry is too high, a later row can't get back under the limit. A set holds the exact hits so I can avoid showing one twice.
+
+6. “Why use a heap? What exactly is at the root?”
+
+Open ranked() on line 45. The key is (-popularity, CSV index). A score of 91 produces -91, which is smaller than -63, so the higher score is better. For the streaming top-five case, nsmallest keeps the five smallest keys it has seen. The worst of those retained keys sits at the root and is ready to be replaced. After picking the retained items, it returns them in rank order. The search ranks exact and fuzzy candidates in separate passes.
+
+7. “How much work does the search do?”
+
+Building the trie processes each character in the catalog titles. Exact lookup follows one link per query character, then visits the matching branches to collect candidates. For typo search, each computed row has one cell per query character plus the empty-prefix cell. If the query has q letters and the search computes r rows, the distance calculation takes O(r × q) time. A very broad prefix can still make the app visit many nodes. For the top five, the heap checks each candidate and keeps at most five at a time.
+
+8. “Why have linear_search() if the app already works?”
+
+Open linear_search() on line 90 and benchmark.py on line 60. It's the baseline. It uses startswith() to check exact matches and repeats the same edit-distance calculation title by title for the fuzzy candidates. This lets me test whether the trie saves work while checking that the ordered suggestions agree.
+
+9. “Can you add a course or change its score right now?”
+
+Practice with a copy of the CSV from the project folder.
+
+    cp courses.csv demo_courses.csv
+    printf '%s\n' 'CS499,Data Ethics,99' >> demo_courses.csv
+    python3 autocomplete.py --catalog demo_courses.csv data datta
+
+The new course comes first for both queries. If I change its score to 50 and run the last command again, it drops to fifth. The code for the course needs to be unique. Running the app again rebuilds the trie using the updated CSV.
+
+10. “What are the limits of this design?”
+
+It searches the start of a course title, and typo search allows one insertion, deletion or replacement. It uses sample popularity to rank results. More edits could find more mistyped titles, but also give more loose matches and make the program visit more branches.

@@ -19,3 +19,11 @@ The benchmark uses three synthetic catalog sizes. Both searches use the same que
 ## Final report
 
 The [final project report](DS2_FinalProject_Abdulazizov_TypoTolerantCourseCatalogAutocomplete.pdf) covers the design, complexity analysis, and benchmark results. `Benchmark.txt` records an earlier run.
+
+## Oral presentation
+
+- [PowerPoint deck](presentations/Course_Catalog_Autocomplete.pptx)
+- [Slide PDF](presentations/DS2_FinalProject_Abdulazizov_CourseAutocomplete.pdf)
+- [Speech script](presentations/Speech.txt)
+- [Presentation guide](presentations/Presentation_Guide.md)
+- [Viva notes](presentations/Viva_Project_Notes.md)
