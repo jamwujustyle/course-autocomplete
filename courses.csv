@@ -1,0 +1,49 @@
+code,title,popularity
+CS201,Data Structures,96
+CS251,Database Systems,83
+CS270,Data Science,88
+CS301,Design and Analysis of Algorithms,78
+CS321,Computer Networks,72
+CS110,Introduction to Programming,92
+CS220,Computer Architecture,63
+CS310,Operating Systems,81
+CS372,Data Visualization,62
+CS355,Machine Learning,87
+CS340,Software Engineering,75
+CS360,Distributed Systems,68
+MATH110,Discrete Mathematics,70
+MATH210,Linear Algebra,65
+STAT201,Probability and Statistics,73
+CS280,Web Development,76
+CS240,Computer Graphics,91
+CS330,Computer Security,86
+CS374,Computer Vision,84
+CS225,Computer Organization,67
+CS401,Computer Ethics,60
+CS115,Programming Fundamentals,82
+CS120,Introduction to Python,90
+CS125,Object-Oriented Programming,85
+CS205,Algorithms and Complexity,89
+CS215,Functional Programming,65
+CS235,Human Computer Interaction,77
+CS245,Information Systems,69
+CS260,Network Administration,66
+CS275,Mobile App Development,76
+CS282,Web Design,74
+CS285,Cloud Computing,72
+CS295,Game Programming,75
+CS315,Distributed Computing,69
+CS325,Principles of Cybersecurity,80
+CS345,Software Testing,71
+CS347,Software Project Management,67
+CS350,Artificial Intelligence,92
+CS375,Natural Language Processing,79
+CS380,Robotics,73
+CS385,Embedded Systems,64
+CS395,Compiler Design,61
+CS405,Parallel Programming,70
+CS410,Theory of Computation,63
+CS420,Information Retrieval,81
+MATH220,Calculus II,68
+MATH250,Numerical Methods,65
+STAT210,Applied Statistics,72

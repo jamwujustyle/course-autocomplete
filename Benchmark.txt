@@ -1,0 +1,7 @@
+Synthetic catalogs. Six queries per batch, median of five runs.
+Trie and linear scan return the same results. Row counts are per batch.
+Catalog construction is measured separately from search.
+ Courses   Build ms    Trie ms  Linear ms   Trie rows  Linear rows
+     100       0.52       0.76       1.27         672        1,063
+   1,000       7.08       3.66      12.72       3,294       10,584
+  10,000      96.83      10.98     151.44       7,946      105,736
